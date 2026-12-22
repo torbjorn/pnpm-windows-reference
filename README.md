@@ -6,11 +6,34 @@ Windows machine where unsigned executables in user folders are blocked
 
 ## Run
 
-Needs [Node.js](https://nodejs.org) 22.13 or later, installed under
-`C:\Program Files`. In a normal PowerShell window:
+Needs Git and [Node.js](https://nodejs.org) 22.13 or later, with Node installed
+under `C:\Program Files`. Use a normal PowerShell window, not an admin one.
+
+**1. Install pnpm** (once per user):
 
 ```powershell
 npm.cmd install -g pnpm@11.29.1
+```
+
+**2. Check that it is found:**
+
+```powershell
+pnpm.cmd --version
+```
+
+If `pnpm.cmd` is not recognized, npm's folder is missing from the PATH. The first
+line adds it permanently for the user, the second for the open window:
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path","User") + ";$env:APPDATA\npm", "User")
+$env:Path += ";$env:APPDATA\npm"
+```
+
+Restart VS Code and other open terminals afterwards.
+
+**3. Run the project:**
+
+```powershell
 git clone https://github.com/torbjorn/pnpm-windows-reference.git
 cd pnpm-windows-reference
 pnpm.cmd install
@@ -21,8 +44,7 @@ pnpm.cmd run dev
 Open <http://localhost:5173>. It works when the page says
 "pnpm and Vite work on this machine".
 
-If `pnpm.cmd` is not found, add `%APPDATA%\npm` to the user PATH and open a new
-window. Write `pnpm.cmd` rather than `pnpm` in PowerShell: the plain name picks
+Write `pnpm.cmd` rather than `pnpm` in PowerShell: the plain name picks
 `pnpm.ps1`, which the default execution policy stops.
 
 ## Why these choices
